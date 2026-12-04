@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5c28"/>
+      <stop offset="0.35" stop-color="#e9d293"/>
+      <stop offset="0.6" stop-color="#b8924a"/>
+      <stop offset="1" stop-color="#f3e2ad"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.75" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fadeMask"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+    <path id="ring" d="M800 360 m-228 0 a228 228 0 1 1 456 0 a228 228 0 1 1 -456 0"/>
+
+    <!-- One fluted column, 64 wide, base at y=0, shaft rising to y=-560 -->
+    <g id="col">
+      <path d="M-40 -560 h80 M-36 -572 h72"/>
+      <path d="M-38 -560 c-14 0 -18 -14 -6 -18 M38 -560 c14 0 18 -14 6 -18"/>
+      <path d="M-30 -548 h60 M-28 -544 V0 M28 -544 V0"/>
+      <path d="M-16 -540 V-6 M-5 -540 V-6 M5 -540 V-6 M16 -540 V-6" stroke-width="0.6"/>
+      <path d="M-34 0 h68 M-38 8 h76 M-40 16 h80"/>
+    </g>
+  </defs>
+
+  <g stroke="url(#gold)" stroke-width="1.1" mask="url(#fadeMask)">
+    <!-- Courthouse: pediment, entablature, colonnade, steps -->
+    <path d="M150 182 L800 34 L1450 182 Z"/>
+    <path d="M214 172 L800 52 L1386 172 Z" stroke-width="0.7"/>
+    <path d="M140 182 h1320 M150 196 h1300 M150 230 h1300 M140 244 h1320"/>
+    <path d="M150 212 h1300" stroke-width="0.5" stroke-dasharray="2 10"/>
+    <use href="#col" x="230" y="828"/>
+    <use href="#col" x="390" y="828"/>
+    <use href="#col" x="550" y="828"/>
+    <use href="#col" x="1050" y="828"/>
+    <use href="#col" x="1210" y="828"/>
+    <use href="#col" x="1370" y="828"/>
+    <path d="M120 844 h1360 M90 862 h1420 M60 880 h1480"/>
+
+    <!-- Seal behind the statue -->
+    <circle cx="800" cy="360" r="262"/>
+    <circle cx="800" cy="360" r="254" stroke-width="0.6"/>
+    <circle cx="800" cy="360" r="196" stroke-width="0.6"/>
+    <circle cx="800" cy="360" r="188" stroke-width="3" stroke-dasharray="1 9"/>
+  </g>
+
+  <text fill="url(#gold)" font-family="Cormorant Garamond, Georgia, serif" font-size="25" letter-spacing="9" mask="url(#fadeMask)">
+    <textPath href="#ring" startOffset="0">FIAT JUSTITIA RUAT CAELUM ✦ LEX ✦ VERITAS ✦ AEQUITAS ✦ FIAT JUSTITIA ✦</textPath>
+  </text>
+</svg>
