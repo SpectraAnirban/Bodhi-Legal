@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
-import { SECTION_BY_ID, type SectionId } from './data/sections'
+import { SECTION_BY_ID } from './data/sections'
 import { Columns } from './components/Columns'
 import { SectionPage } from './components/SectionPage'
 import { CursorLight } from './components/CursorLight'
 import { Statue } from './components/Statue'
 import { Logo } from './components/Logo'
+import { HomeFooter } from './components/HomeFooter'
 
-function idFromHash(): SectionId | null {
+/** The open section from the URL (#/people), or null on the home page. */
+function idFromHash() {
   const id = window.location.hash.replace(/^#\/?/, '')
-  return id in SECTION_BY_ID ? (id as SectionId) : null
+  return id in SECTION_BY_ID ? id : null
 }
 
-function useMediaQuery(query: string) {
+function useMediaQuery(query) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches)
   useEffect(() => {
     const mq = window.matchMedia(query)
@@ -23,14 +25,39 @@ function useMediaQuery(query: string) {
   return match
 }
 
+/**
+ * Whether to use the hover effects. Touch-screen laptops often report their
+ * primary pointer as coarse even when used with a touchpad or mouse, so the
+ * media query alone isn't trusted: any real mouse movement turns hover on,
+ * and a touch turns it back off.
+ */
+function useCanHover() {
+  const query = useMediaQuery('(hover: hover) and (pointer: fine)')
+  const anyHover = useMediaQuery('(any-hover: hover)')
+  const [mouse, setMouse] = useState(null) // null until the first pointer event
+  useEffect(() => {
+    const on = (e) => {
+      if (e.pointerType === 'mouse') setMouse(true)
+      else if (e.pointerType === 'touch') setMouse(false)
+    }
+    window.addEventListener('pointermove', on, { passive: true })
+    window.addEventListener('pointerdown', on, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', on)
+      window.removeEventListener('pointerdown', on)
+    }
+  }, [])
+  return mouse ?? (query || anyHover)
+}
+
 export default function App() {
-  const [active, setActive] = useState<SectionId | null>(idFromHash)
-  const [hovered, setHovered] = useState<SectionId | null>(null)
+  const [active, setActive] = useState(idFromHash) // open section id, or null
+  const [hovered, setHovered] = useState(null) // hovered section id, or null
   const [statueHover, setStatueHover] = useState(false)
   const mobile = useMediaQuery('(max-width: 820px)')
-  const canHover = useMediaQuery('(hover: hover) and (pointer: fine)')
+  const canHover = useCanHover()
 
-  const open = useCallback((id: SectionId) => {
+  const open = useCallback((id) => {
     setHovered(null)
     window.history.pushState(null, '', `#/${id}`)
     setActive(id)
@@ -43,7 +70,7 @@ export default function App() {
 
   useEffect(() => {
     const onPop = () => setActive(idFromHash())
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const onKey = (e) => e.key === 'Escape' && close()
     window.addEventListener('popstate', onPop)
     window.addEventListener('keydown', onKey)
     return () => {
@@ -87,6 +114,8 @@ export default function App() {
         <AnimatePresence mode="wait">
           {active && <SectionPage key={active} section={SECTION_BY_ID[active]} onClose={close} />}
         </AnimatePresence>
+
+        <HomeFooter visible={!active} />
 
         <Logo onHome={() => active && close()} />
 

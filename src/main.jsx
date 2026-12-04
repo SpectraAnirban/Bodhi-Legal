@@ -7,7 +7,7 @@ import '@fontsource/mrs-saint-delafield'
 import './styles.css'
 import App from './App'
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,

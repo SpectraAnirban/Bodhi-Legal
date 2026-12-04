@@ -13,19 +13,19 @@ export const LAYER_FILTERS = {
   base: 'brightness(0.3) saturate(0.45) sepia(0.2)',
   key: 'brightness(0.95) contrast(1.05) saturate(0.5) sepia(0.15)',
   lit: 'brightness(1.12) contrast(1.05) saturate(0.55) sepia(0.15) drop-shadow(0 0 24px rgba(255, 236, 205, 0.18))',
-} as const
+}
 
-export type Layer = keyof typeof LAYER_FILTERS
-export type BakedLayers = Record<Layer, string>
-
-/** Returns object URLs for each graded layer, or null if the browser can't bake. */
-export function bakeLayers(src: string): Promise<BakedLayers | null> {
+/**
+ * Resolves to an object URL for each graded layer ({ rim, base, key, lit }),
+ * or null if the browser can't bake.
+ */
+export function bakeLayers(src) {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return Promise.resolve(null)
 
   return new Promise((resolve) => {
-    let worker: Worker
+    let worker
     try {
-      worker = new Worker(new URL('./bakeWorker.ts', import.meta.url), { type: 'module' })
+      worker = new Worker(new URL('./bakeWorker.js', import.meta.url), { type: 'module' })
     } catch {
       resolve(null)
       return
@@ -34,12 +34,12 @@ export function bakeLayers(src: string): Promise<BakedLayers | null> {
       worker.terminate()
       resolve(null)
     }
-    worker.onmessage = async (e: MessageEvent<{ ok: boolean; out?: Record<Layer, Blob> }>) => {
+    worker.onmessage = async (e) => {
       worker.terminate()
       if (!e.data.ok || !e.data.out) return resolve(null)
       const urls = Object.fromEntries(
         Object.entries(e.data.out).map(([k, blob]) => [k, URL.createObjectURL(blob)]),
-      ) as BakedLayers
+      )
       // Decode before swapping in, so there is no flash.
       try {
         await Promise.all(

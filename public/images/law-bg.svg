@@ -8,8 +8,8 @@
     </linearGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.75" stop-color="#fff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.4" stop-color="#fff" stop-opacity="0.8"/>
+      <stop offset="0.68" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <mask id="fadeMask"><rect width="1600" height="900" fill="url(#fade)"/></mask>
     <path id="ring" d="M800 360 m-228 0 a228 228 0 1 1 456 0 a228 228 0 1 1 -456 0"/>

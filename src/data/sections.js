@@ -1,21 +1,15 @@
-export type SectionId = 'people' | 'perspective' | 'practice'
-
 /** Brand palette: black and gold. */
 export const GOLD = '#d4b46a'
 
-export interface Section {
-  id: SectionId
-  /** The single word shown on the column */
-  word: string
-  headline: string
-  intro: string
-  itemsTitle: string
-  items: { name: string; text: string }[]
-  stepsTitle: string
-  steps: { name: string; text: string }[]
-}
-
-export const SECTIONS: Section[] = [
+/**
+ * The three sections. Each has:
+ * - id: 'people' | 'perspective' | 'practice' (also used in the URL, e.g. #/people)
+ * - word: the single word shown on the column
+ * - headline, intro: the top of its page
+ * - itemsTitle, items: the grid of cards ({ name, text })
+ * - stepsTitle, steps: the three numbered steps ({ name, text })
+ */
+export const SECTIONS = [
   {
     id: 'people',
     word: 'People',
@@ -84,4 +78,4 @@ export const SECTIONS: Section[] = [
   },
 ]
 
-export const SECTION_BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s])) as Record<SectionId, Section>
+export const SECTION_BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]))

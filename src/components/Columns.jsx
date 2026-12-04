@@ -1,29 +1,25 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { SECTIONS, type SectionId } from '../data/sections'
+import { SECTIONS } from '../data/sections'
 
-export const EASE = [0.76, 0, 0.24, 1] as const
+export const EASE = [0.76, 0, 0.24, 1]
 const MOVE = { duration: 1, ease: EASE }
 
-interface Props {
-  /**
-   * The columns are drawn twice with the same layout: the glass panels sit
-   * beneath the 3D statue, the interactive labels sit above it.
-   */
-  layer: 'glass' | 'labels'
-  active: SectionId | null
-  hovered: SectionId | null
-  mobile: boolean
-  /** Touch screens have no hover, so the words stay visible there. */
-  canHover: boolean
-  onHover?: (id: SectionId | null) => void
-  onOpen?: (id: SectionId) => void
-  onClose?: () => void
-}
-
-export function Columns({ layer, active, hovered, mobile, canHover, onHover, onOpen, onClose }: Props) {
+/**
+ * The three section columns. They are drawn twice with the same layout: the
+ * 'glass' layer sits beneath the statue, the interactive 'labels' layer above it.
+ *
+ * Props:
+ * - layer: 'glass' | 'labels'
+ * - active: the open section id, or null
+ * - hovered: the hovered section id, or null
+ * - mobile: phone layout (rows instead of columns)
+ * - canHover: false on touch screens, which have no hover, so the words stay visible
+ * - onHover(id | null), onOpen(id), onClose(): labels layer only
+ */
+export function Columns({ layer, active, hovered, mobile, canHover, onHover, onOpen, onClose }) {
   const open = active !== null
   const frame = mobile
-    ? { width: '100vw', top: open ? '0vh' : '46vh', height: open ? '40vh' : '54vh' }
+    ? { width: '100vw', top: open ? '0vh' : '57vh', height: open ? '40vh' : '43vh' }
     : { width: open ? '36vw' : '100vw', top: '0vh', height: '100vh' }
   const isGlass = layer === 'glass'
 

@@ -8,6 +8,7 @@
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --script: 'Mrs Saint Delafield', 'Brush Script MT', cursive;
   --sidebar: 36vw;
+  --footer-h: 48px;
   /* Brushed-gold lettering: bright at the top, deep bronze through the middle, a sheen near the base. */
   --gold-gradient: linear-gradient(
     180deg,
@@ -18,8 +19,6 @@
     #ecd593 86%,
     #8c6a2c 100%
   );
-  /* Fine grain for the frosted glass. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Gold gradient text */
@@ -143,14 +142,6 @@ body {
   background: transparent;
 }
 
-/* Texture in the glass: fine grain only, no dividing lines. */
-.columns--glass .col::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  opacity: 0.05;
-}
 
 /* Hover: light pools at the foot of the glass. */
 .columns--glass .col::after {
@@ -185,11 +176,39 @@ body {
   outline-offset: -8px;
 }
 
+/* Hovered section on the home page: a translucent veil rising from the
+   bottom, over the statue, so the word reads clearly. Its sides are feathered
+   so no column edge shows. */
+.columns--labels .col::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  background: linear-gradient(
+    to top,
+    rgb(6 5 4 / 0.82) 0%,
+    rgb(10 8 6 / 0.62) 35%,
+    rgb(14 12 9 / 0.28) 70%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.columns--labels .col.is-hovered:not(.is-active)::before {
+  opacity: 1;
+}
+
 .col-label {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 3vh;
+  bottom: calc(2vh + var(--footer-h)); /* clear of the footer */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -417,6 +436,101 @@ body {
   outline-offset: 6px;
 }
 
+/* ---------- Home footer ---------- */
+
+.home-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: var(--footer-h);
+  padding: 0 32px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0));
+  pointer-events: none; /* only the buttons take the pointer */
+}
+
+/* Hairline in gold, fading out at both ends. Sits behind the statue (z 2) at
+   the top edge of the footer, so the figure covers it. */
+.home-rule {
+  position: fixed;
+  z-index: 1;
+  bottom: var(--footer-h);
+  left: 32px;
+  right: 32px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, rgb(var(--accent-rgb) / 0.45) 20%, rgb(var(--accent-rgb) / 0.45) 80%, transparent);
+}
+
+.home-quote {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--serif);
+}
+
+.home-quote p {
+  margin: 0;
+  font-size: 15px;
+  font-style: italic;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.home-quote cite {
+  font: 500 9px var(--sans);
+  font-style: normal;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.home-quote cite::before {
+  content: '— ';
+}
+
+.home-contact {
+  display: flex;
+  gap: 8px;
+}
+
+.contact-btn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--accent-rgb) / 0.35);
+  color: rgb(var(--accent-rgb));
+  background: rgb(0 0 0 / 0.4);
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease, transform 250ms ease;
+}
+
+.contact-btn:hover {
+  background: rgb(var(--accent-rgb));
+  border-color: rgb(var(--accent-rgb));
+  color: #0b0905;
+  transform: translateY(-2px);
+}
+
+.contact-btn:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 3px;
+}
+
+.has-cursor .contact-btn {
+  cursor: pointer;
+}
+
 /* ---------- Cursor light ---------- */
 
 .cursor-light {
@@ -436,14 +550,15 @@ body {
 }
 
 .cursor-halo {
-  background: radial-gradient(circle, rgb(255 244 228 / 0.28), rgb(255 244 228 / 0) 70%);
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
 }
 
+/* A small, soft gold point rather than a bright white one. */
 .cursor-dot {
-  width: 12px;
-  height: 12px;
-  background: #f4f1ec;
-  box-shadow: 0 0 18px 4px rgb(255 240 215 / 0.35);
+  width: 6px;
+  height: 6px;
+  background: rgb(232 210 158 / 0.75);
+  box-shadow: 0 0 6px 1px rgb(var(--accent-rgb) / 0.3);
 }
 
 /* ---------- Section page ---------- */
@@ -682,7 +797,63 @@ body {
   }
 
   .col-word {
-    font-size: 56px;
+    font-size: 46px;
+  }
+
+  :root {
+    --footer-h: 92px;
+  }
+
+  /* Sized to the statue's area at the top rather than stretched over the
+     whole tall screen, so the seal sits behind her at a sensible scale. */
+  .law-bg {
+    background-size: auto, auto 54vh;
+    background-position: center, center 3vh;
+    opacity: 0.15;
+  }
+
+  /* The rows stop above the footer. */
+  .app:not(.is-open) .columns {
+    padding-bottom: var(--footer-h);
+  }
+
+  .home-footer {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 16px;
+    text-align: center;
+  }
+
+  .home-quote {
+    align-items: center;
+  }
+
+  .home-rule {
+    left: 16px;
+    right: 16px;
+  }
+
+  .home-quote {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .home-quote p {
+    font-size: 14px;
+  }
+
+  .home-quote cite {
+    font-size: 8px;
+  }
+
+  .contact-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .home-contact {
+    gap: 14px;
   }
 
   .page {

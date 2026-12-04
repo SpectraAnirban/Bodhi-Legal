@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 const SRC = `${import.meta.env.BASE_URL}images/logo.png`
 
 /** Bodhi tree mark, top-left on every view. Returns home. */
-export function Logo({ onHome }: { onHome: () => void }) {
+export function Logo({ onHome }) {
   return (
     <motion.a
       href="#"

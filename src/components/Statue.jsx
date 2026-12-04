@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { EASE } from './Columns'
-import type { SectionId } from '../data/sections'
-import { bakeLayers, type BakedLayers } from './statueLayers'
+import { bakeLayers } from './statueLayers'
 
 const SRC = `${import.meta.env.BASE_URL}images/justice.png`
 const ASPECT = 1333 / 2000 // width / height of the image
 
 /** Where the statue sits, in px, for each layout. cx is its horizontal centre. */
-function placement(open: boolean, mobile: boolean, vw: number, vh: number) {
+function placement(open, mobile, vw, vh) {
   if (mobile) {
-    return open ? { cx: vw * 0.74, top: vh * 0.02, h: vh * 0.36 } : { cx: vw * 0.5, top: vh * 0.03, h: vh * 0.42 }
+    return open ? { cx: vw * 0.74, top: vh * 0.02, h: vh * 0.36 } : { cx: vw * 0.5, top: vh * 0.06, h: vh * 0.52 }
   }
   if (open) {
     // Inner pages: zoomed in so the figure fills the 36vw sidebar from the
@@ -30,14 +29,14 @@ function placement(open: boolean, mobile: boolean, vw: number, vh: number) {
  * Hovering a column no longer moves the statue sideways; she stays centred
  * and only lifts very slightly.
  */
-function hoverPose(hovered: SectionId | null, enabled: boolean) {
+function hoverPose(hovered, enabled) {
   if (!enabled || !hovered) return { x: 0, y: 0, rotateY: 0, scale: 1 }
   return { x: 0, y: -6, rotateY: 0, scale: 1 }
 }
 
 /** Low-res alpha map of the image, so hover follows the statue's shape, not its box. */
 function useAlphaMap() {
-  const map = useRef<{ data: Uint8ClampedArray; w: number; h: number } | null>(null)
+  const map = useRef(null) // { data, w, h } once loaded
   useEffect(() => {
     const img = new Image()
     img.src = SRC
@@ -56,30 +55,28 @@ function useAlphaMap() {
   return map
 }
 
-interface Props {
-  open: boolean
-  mobile: boolean
-  canHover: boolean
-  /** The column under the cursor, if any */
-  hovered: SectionId | null
-  onHover: (over: boolean) => void
-}
-
 /**
  * Lady Justice, lit like a statue in a dark gallery: the image rests dimmed,
  * and a soft pool of light follows the cursor to reveal the marble. The pool
  * opens wider when the cursor is on the statue itself.
+ *
+ * Props:
+ * - open: a section page is open (she moves to the sidebar)
+ * - mobile: phone layout
+ * - canHover: false on touch screens: no cursor light, statue fully lit
+ * - hovered: the hovered section id, or null
+ * - onHover(over): called when the cursor moves on or off the statue
  */
-export function Statue({ open, mobile, canHover, hovered, onHover }: Props) {
+export function Statue({ open, mobile, canHover, hovered, onHover }) {
   /** The moving element: the light is positioned relative to it. */
-  const body = useRef<HTMLDivElement>(null)
+  const body = useRef(null)
   const alpha = useAlphaMap()
   const [size, setSize] = useState({ vw: window.innerWidth, vh: window.innerHeight })
   const [near, setNear] = useState(false)
   const [over, setOver] = useState(false)
   const overRef = useRef(false)
-  const pointer = useRef<{ x: number; y: number } | null>(null)
-  const [baked, setBaked] = useState<BakedLayers | null>(null)
+  const pointer = useRef(null) // { x, y } of the cursor, or null
+  const [baked, setBaked] = useState(null)
   // True while gliding between home and a section: the cursor light fades out
   // for the move so its masks aren't repainted on every frame.
   const [moving, setMoving] = useState(false)
@@ -101,7 +98,7 @@ export function Statue({ open, mobile, canHover, hovered, onHover }: Props) {
   // Pre-render the graded layers once the entrance animation has settled.
   // Swapping them in re-rasterises four large images, so a result that arrives
   // mid-move waits until she has arrived.
-  const [ready, setReady] = useState<BakedLayers | null>(null)
+  const [ready, setReady] = useState(null)
   useEffect(() => {
     let cancelled = false
     const id = window.setTimeout(() => {
@@ -157,7 +154,7 @@ export function Statue({ open, mobile, canHover, hovered, onHover }: Props) {
 
   useEffect(() => {
     if (!canHover) return
-    const move = (e: PointerEvent) => {
+    const move = (e) => {
       pointer.current = { x: e.clientX, y: e.clientY }
       setNear(true)
       track()
@@ -214,19 +211,19 @@ export function Statue({ open, mobile, canHover, hovered, onHover }: Props) {
         transition={{ type: 'spring', stiffness: 55, damping: 16, mass: 1 }}
         onUpdate={track}
       >
-      <motion.div
-        className="statue-float"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        {/* Back to front: air glow around the cursor, backlight halo, the dim
-            statue, a fixed key light from above, then the cursor's pin light. */}
-        <span className="statue-glow" />
-        <img className="statue-img statue-rim" src={layers.rim} alt="" draggable={false} decoding="async" />
-        <img className="statue-img statue-base" src={layers.base} alt="" draggable={false} decoding="async" />
-        <img className="statue-img statue-key" src={layers.key} alt="" draggable={false} decoding="async" />
-        <img className="statue-img statue-lit" src={layers.lit} alt="" draggable={false} decoding="async" />
-      </motion.div>
+        <motion.div
+          className="statue-float"
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {/* Back to front: air glow around the cursor, backlight halo, the dim
+              statue, a fixed key light from above, then the cursor's pin light. */}
+          <span className="statue-glow" />
+          <img className="statue-img statue-rim" src={layers.rim} alt="" draggable={false} decoding="async" />
+          <img className="statue-img statue-base" src={layers.base} alt="" draggable={false} decoding="async" />
+          <img className="statue-img statue-key" src={layers.key} alt="" draggable={false} decoding="async" />
+          <img className="statue-img statue-lit" src={layers.lit} alt="" draggable={false} decoding="async" />
+        </motion.div>
       </motion.div>
     </motion.div>
   )

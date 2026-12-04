@@ -1,17 +1,18 @@
-import { motion, type Variants } from 'motion/react'
-import type { Section } from '../data/sections'
+import { motion } from 'motion/react'
+import { CONTACT } from '../data/contact'
 import { EASE } from './Columns'
 
-const list: Variants = {
+const list = {
   hidden: {},
   show: { transition: { staggerChildren: 0.07, delayChildren: 0.45 } },
 }
-const item: Variants = {
+const item = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
 }
 
-export function SectionPage({ section, onClose }: { section: Section; onClose: () => void }) {
+/** The page for one section, sliding in beside the statue. */
+export function SectionPage({ section, onClose }) {
   return (
     <motion.main
       className="page"
@@ -72,7 +73,7 @@ export function SectionPage({ section, onClose }: { section: Section; onClose: (
             <h2>Talk to our team</h2>
             <p>A first conversation is confidential and without obligation.</p>
           </div>
-          <a className="btn" href="mailto:hello@bodhilegal.example">
+          <a className="btn" href={`mailto:${CONTACT.email}`}>
             Book a consultation
           </a>
         </motion.div>
