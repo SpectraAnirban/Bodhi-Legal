@@ -38,7 +38,7 @@ export function HomeFooter({ visible }) {
         // behind her rather than across her.
         <motion.div
           key="rule"
-          className="home-rule"
+          className="bg-gold-rule pointer-events-none fixed inset-x-8 bottom-(--footer-h) z-[1] h-px max-md:inset-x-4"
           aria-hidden
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.8, delay: 0.5 } }}
@@ -48,20 +48,23 @@ export function HomeFooter({ visible }) {
       {visible && (
         <motion.footer
           key="footer"
-          className="home-footer"
+          // Only the buttons take the pointer, so the columns behind still hover.
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[5] flex h-(--footer-h) items-center justify-between gap-6 bg-linear-to-t from-black/75 to-transparent px-8 max-md:flex-col max-md:justify-center max-md:gap-2.5 max-md:px-4 max-md:text-center"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] } }}
           exit={{ opacity: 0, y: 16, transition: { duration: 0.35 } }}
         >
-          <blockquote className="home-quote">
-            <p>“The law is the public conscience.”</p>
-            <cite>Thomas Hobbes</cite>
+          <blockquote className="flex items-baseline gap-3.5 font-serif max-md:flex-col max-md:items-center max-md:gap-0.5">
+            <p className="gold-text text-[15px] italic max-md:text-sm">“The law is the public conscience.”</p>
+            <cite className="font-sans text-[9px] font-medium tracking-[0.22em] text-white/45 uppercase not-italic max-md:text-[8px]">
+              — Thomas Hobbes
+            </cite>
           </blockquote>
-          <nav className="home-contact" aria-label="Contact">
+          <nav className="flex gap-2 max-md:gap-3.5" aria-label="Contact">
             {LINKS.map((l) => (
               <a
                 key={l.label}
-                className="contact-btn"
+                className="pointer-events-auto grid size-[30px] cursor-pointer place-items-center rounded-full border border-gold/35 bg-black/40 text-gold transition duration-250 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-[#0b0905] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-gold max-md:size-[34px]"
                 href={l.href}
                 aria-label={l.label}
                 title={l.label}

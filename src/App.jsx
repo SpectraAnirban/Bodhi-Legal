@@ -85,10 +85,16 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`app${active ? ' is-open' : ''}${canHover ? ' has-cursor' : ''}`}>
+      {/* With a mouse, the glowing gold dot replaces the cursor. */}
+      <div className={`fixed inset-0 overflow-hidden ${canHover ? 'cursor-none' : ''}`}>
         <h1 className="sr-only">Bodhi Legal</h1>
 
-        <div className="law-bg" aria-hidden />
+        <div
+          aria-hidden
+          className={`bg-law pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000 ${
+            active ? 'opacity-0' : 'opacity-[0.16] max-md:opacity-[0.15]'
+          }`}
+        />
 
         <Columns layer="glass" active={active} hovered={hovered} mobile={mobile} canHover={canHover} />
 

@@ -5,6 +5,8 @@ import { bakeLayers } from './statueLayers'
 
 const SRC = `${import.meta.env.BASE_URL}images/justice.png`
 const ASPECT = 1333 / 2000 // width / height of the image
+/** Each stacked copy of the image fills the box. */
+const IMG = 'statue-img absolute inset-0 size-full max-w-none object-contain select-none'
 
 /** Where the statue sits, in px, for each layout. cx is its horizontal centre. */
 function placement(open, mobile, vw, vh) {
@@ -196,7 +198,8 @@ export function Statue({ open, mobile, canHover, hovered, onHover }) {
 
   return (
     <motion.div
-      className={`statue${canHover ? '' : ' statue--static'}${near ? ' is-near' : ''}${over ? ' is-lit' : ''}${baked ? ' is-baked' : ''}${moving ? ' is-moving' : ''}`}
+      // `statue` and the state classes drive the lighting in styles.css.
+      className={`statue pointer-events-none fixed z-[2]${canHover ? '' : ' statue--static'}${near ? ' is-near' : ''}${over ? ' is-lit' : ''}${baked ? ' is-baked' : ''}${moving ? ' is-moving' : ''}`}
       aria-hidden
       style={{ left: homeLeft, top: home.top, width: homeW, height: home.h, originX: 0, originY: 0 }}
       initial={{ opacity: 0, x: tx, y: ty + 60, scale: s }}
@@ -205,24 +208,24 @@ export function Statue({ open, mobile, canHover, hovered, onHover }) {
     >
       <motion.div
         ref={body}
-        className="statue-move"
+        className="absolute inset-0"
         style={{ transformPerspective: 1400 }}
         animate={pose}
         transition={{ type: 'spring', stiffness: 55, damping: 16, mass: 1 }}
         onUpdate={track}
       >
         <motion.div
-          className="statue-float"
+          className="absolute inset-0 will-change-transform"
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         >
           {/* Back to front: air glow around the cursor, backlight halo, the dim
               statue, a fixed key light from above, then the cursor's pin light. */}
           <span className="statue-glow" />
-          <img className="statue-img statue-rim" src={layers.rim} alt="" draggable={false} decoding="async" />
-          <img className="statue-img statue-base" src={layers.base} alt="" draggable={false} decoding="async" />
-          <img className="statue-img statue-key" src={layers.key} alt="" draggable={false} decoding="async" />
-          <img className="statue-img statue-lit" src={layers.lit} alt="" draggable={false} decoding="async" />
+          <img className={`${IMG} statue-rim`} src={layers.rim} alt="" draggable={false} decoding="async" />
+          <img className={`${IMG} statue-base`} src={layers.base} alt="" draggable={false} decoding="async" />
+          <img className={`${IMG} statue-key`} src={layers.key} alt="" draggable={false} decoding="async" />
+          <img className={`${IMG} statue-lit`} src={layers.lit} alt="" draggable={false} decoding="async" />
         </motion.div>
       </motion.div>
     </motion.div>

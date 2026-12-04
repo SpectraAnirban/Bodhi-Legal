@@ -25,7 +25,9 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
 
   return (
     <motion.nav
-      className={`columns columns--${layer}`}
+      className={`fixed left-0 top-0 flex h-screen w-screen max-md:flex-col ${
+        isGlass ? 'pointer-events-none z-[1] overflow-hidden' : 'z-[3]'
+      } ${open ? '' : 'max-md:pb-(--footer-h)' /* phone rows stop above the footer */}`}
       aria-label={isGlass ? undefined : 'Sections'}
       aria-hidden={isGlass || undefined}
       initial={false}
@@ -41,7 +43,9 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
         return (
           <motion.div
             key={s.id}
-            className={`col${isHovered ? ' is-hovered' : ''}${isActive ? ' is-active' : ''}`}
+            className={`relative min-w-0 flex-1 basis-0 overflow-hidden ${
+              !isGlass && !open ? (canHover ? 'cursor-none' : 'cursor-pointer') : ''
+            }`}
             initial={{ opacity: 0 }}
             animate={{ flexGrow: hidden ? 0 : 1, opacity: hidden ? 0 : 1 }}
             transition={{ ...MOVE, opacity: { duration: 0.6, delay: hidden ? 0 : 0.15 + i * 0.08 } }}
@@ -49,12 +53,28 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
             onMouseLeave={isGlass ? undefined : () => onHover?.(null)}
             onClick={isGlass || open ? undefined : () => onOpen?.(s.id)}
           >
-            {isGlass ? null : (
+            {isGlass ? (
+              // Light pooling at the foot of the hovered or open column
+              <div
+                className={`bg-col-glow absolute inset-0 transition-opacity duration-600 motion-reduce:transition-none ${
+                  isHovered || isActive ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            ) : (
               <>
+                {/* Veil behind the hovered word, over the statue */}
+                <div
+                  className={`bg-veil pointer-events-none absolute inset-x-0 bottom-0 h-[58%] transition-opacity duration-500 ${
+                    isHovered && !isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
                 {!open && (
+                  // Keyboard target covering the whole column
                   <button
                     type="button"
-                    className="col-hit"
+                    className={`absolute inset-0 w-full focus-visible:outline-2 focus-visible:outline-offset-[-8px] focus-visible:outline-gold/80 ${
+                      canHover ? 'cursor-none' : 'cursor-pointer'
+                    }`}
                     aria-label={`Open ${s.word}`}
                     onFocus={() => onHover?.(s.id)}
                     onBlur={() => onHover?.(null)}
@@ -64,12 +84,22 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                     }}
                   />
                 )}
-                <div className="col-label">
+                <div
+                  className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-3 ${
+                    isActive
+                      ? // Inner pages: on a fade to black at the foot of the sidebar
+                        'bg-sidebar-fade bottom-0 pt-[22vh] pb-[4vh] max-md:top-0 max-md:items-start max-md:justify-end max-md:px-5 max-md:pt-0 max-md:pb-5'
+                      : // Home: just above the footer; centred in its row on phones
+                        'bottom-[calc(2vh+var(--footer-h))] max-md:top-0 max-md:bottom-0 max-md:justify-center'
+                  }`}
+                >
                   <AnimatePresence>
                     {showWord && (
                       <motion.p
                         key="word"
-                        className="col-word"
+                        // Signature-style script in brushed gold. Generous padding
+                        // stops the gradient clip from cutting off the long swashes.
+                        className="gold-text relative whitespace-nowrap px-[0.45em] pt-[0.1em] pb-[0.3em] font-script text-[clamp(72px,7vw,116px)] leading-[1.15] max-md:text-[46px]"
                         aria-hidden
                         initial={{ opacity: 0, y: 36, scale: 0.92, filter: 'blur(10px)' }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
@@ -83,7 +113,7 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                   {isActive && (
                     <button
                       type="button"
-                      className="col-back"
+                      className="focus-ring pointer-events-auto cursor-pointer py-1 text-sm font-medium text-gold transition-opacity duration-200 hover:opacity-80"
                       onClick={(e) => {
                         e.stopPropagation()
                         onClose?.()
