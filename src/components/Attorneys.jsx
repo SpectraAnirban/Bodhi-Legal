@@ -61,7 +61,7 @@ function Panel({ a, active }) {
       <Practice a={a} />
       <Bio a={a} className="att-scroll mt-4 min-h-0 overflow-y-auto pr-3" />
       <span aria-hidden className="mt-5 block h-px w-12 shrink-0 bg-gold/70" />
-      <p className="gold-text mt-4 shrink-0 font-serif text-[clamp(28px,3cqw,40px)] leading-[1.05] font-medium">{a.name}</p>
+      <p className="gold-text mt-1 -mb-2 -ml-[0.3em] shrink-0 self-start px-[0.3em] pt-[0.15em] pb-[0.3em] font-script text-[clamp(38px,4.2cqw,56px)] leading-[1.15] font-normal">{a.name}</p>
       <p className="mt-1.5 shrink-0 text-[13px] text-muted">Attorney · Bodhi Legal</p>
       <div className="mt-4 shrink-0">
         <Contacts a={a} focusable={active} />
@@ -103,7 +103,7 @@ function Card({ a, active, onActivate, lastPointer }) {
         />
 
         <div className="att-text">
-          <h3 id={`att-${a.slug}`} className="att-name font-serif">
+          <h3 id={`att-${a.slug}`} className="att-name font-script">
             {a.name}
           </h3>
           {/* narrow layout: the full profile sits under the name */}

@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
+  <style>
+    /* On load the lines draw themselves in, then the dotted / dashed details and the motto fade in */
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s cubic-bezier(.65,0,.35,1) forwards; }
+    .fade { opacity: 0; animation: fade 1.2s ease forwards; }
+    .d1 { animation-delay: 0.2s; }
+    .d2 { animation-delay: 0.6s; }
+    .d3 { animation-delay: 1s; }
+    .d4 { animation-delay: 1.6s; }
+    .d5 { animation-delay: 2.4s; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fade { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .fade { animation: none; stroke-dashoffset: 0; opacity: 1; }
+    }
+  </style>
   <defs>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#7a5c28"/>
@@ -12,40 +27,49 @@
       <stop offset="0.68" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <mask id="fadeMask"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+    <!-- keeps the courthouse lines out of the seal's ring -->
+    <mask id="sealHole">
+      <rect width="1600" height="900" fill="#fff"/>
+      <circle cx="800" cy="360" r="274" fill="#000"/>
+    </mask>
     <path id="ring" d="M800 360 m-228 0 a228 228 0 1 1 456 0 a228 228 0 1 1 -456 0"/>
 
     <!-- One fluted column, 64 wide, base at y=0, shaft rising to y=-560 -->
     <g id="col">
-      <path d="M-40 -560 h80 M-36 -572 h72"/>
-      <path d="M-38 -560 c-14 0 -18 -14 -6 -18 M38 -560 c14 0 18 -14 6 -18"/>
-      <path d="M-30 -548 h60 M-28 -544 V0 M28 -544 V0"/>
-      <path d="M-16 -540 V-6 M-5 -540 V-6 M5 -540 V-6 M16 -540 V-6" stroke-width="0.6"/>
-      <path d="M-34 0 h68 M-38 8 h76 M-40 16 h80"/>
+      <path pathLength="1" d="M-40 -560 h80 M-36 -572 h72"/>
+      <path pathLength="1" d="M-38 -560 c-14 0 -18 -14 -6 -18 M38 -560 c14 0 18 -14 6 -18"/>
+      <path pathLength="1" d="M-30 -548 h60 M-28 -544 V0 M28 -544 V0"/>
+      <path pathLength="1" d="M-16 -540 V-6 M-5 -540 V-6 M5 -540 V-6 M16 -540 V-6" stroke-width="0.6"/>
+      <path pathLength="1" d="M-34 0 h68 M-38 8 h76 M-40 16 h80"/>
     </g>
   </defs>
 
   <g stroke="url(#gold)" stroke-width="1.1" mask="url(#fadeMask)">
+    <g mask="url(#sealHole)">
     <!-- Courthouse: pediment, entablature, colonnade, steps -->
-    <path d="M150 182 L800 34 L1450 182 Z"/>
-    <path d="M214 172 L800 52 L1386 172 Z" stroke-width="0.7"/>
-    <path d="M140 182 h1320 M150 196 h1300 M150 230 h1300 M140 244 h1320"/>
-    <path d="M150 212 h1300" stroke-width="0.5" stroke-dasharray="2 10"/>
-    <use href="#col" x="230" y="828"/>
-    <use href="#col" x="390" y="828"/>
-    <use href="#col" x="550" y="828"/>
-    <use href="#col" x="1050" y="828"/>
-    <use href="#col" x="1210" y="828"/>
-    <use href="#col" x="1370" y="828"/>
-    <path d="M120 844 h1360 M90 862 h1420 M60 880 h1480"/>
+    <path class="draw d1" pathLength="1" d="M150 182 L800 34 L1450 182 Z"/>
+    <path class="draw d2" pathLength="1" d="M214 172 L800 52 L1386 172 Z" stroke-width="0.7"/>
+    <path class="draw d2" pathLength="1" d="M140 182 h1320 M150 196 h1300 M150 230 h1300 M140 244 h1320"/>
+    <path class="fade d5" d="M150 212 h1300" stroke-width="0.5" stroke-dasharray="2 10"/>
+    <use class="draw d3" href="#col" x="230" y="828"/>
+    <use class="draw d3" href="#col" x="390" y="828"/>
+    <use class="draw d3" href="#col" x="550" y="828"/>
+    <use class="draw d3" href="#col" x="1050" y="828"/>
+    <use class="draw d3" href="#col" x="1210" y="828"/>
+    <use class="draw d3" href="#col" x="1370" y="828"/>
+    <path class="draw d4" pathLength="1" d="M120 844 h1360 M90 862 h1420 M60 880 h1480"/>
+    </g>
 
     <!-- Seal behind the statue -->
-    <circle cx="800" cy="360" r="262"/>
-    <circle cx="800" cy="360" r="254" stroke-width="0.6"/>
-    <circle cx="800" cy="360" r="196" stroke-width="0.6"/>
-    <circle cx="800" cy="360" r="188" stroke-width="3" stroke-dasharray="1 9"/>
+    <g>
+      <circle class="draw d1" pathLength="1" cx="800" cy="360" r="262"/>
+      <circle class="draw d2" pathLength="1" cx="800" cy="360" r="254" stroke-width="0.6"/>
+      <circle class="draw d3" pathLength="1" cx="800" cy="360" r="196" stroke-width="0.6"/>
+      <circle class="fade d5" cx="800" cy="360" r="188" stroke-width="3" stroke-dasharray="1 9"/>
+      <!-- the motto fills the ring exactly once, so its ends meet without overlapping -->
+      <text class="fade d5" fill="url(#gold)" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="25" letter-spacing="9">
+        <textPath href="#ring" startOffset="0" textLength="1410" lengthAdjust="spacing">FIAT JUSTITIA RUAT CAELUM ✦ LEX ✦ VERITAS ✦ AEQUITAS ✦</textPath>
+      </text>
+    </g>
   </g>
-
-  <text fill="url(#gold)" font-family="Cormorant Garamond, Georgia, serif" font-size="25" letter-spacing="9" mask="url(#fadeMask)">
-    <textPath href="#ring" startOffset="0">FIAT JUSTITIA RUAT CAELUM ✦ LEX ✦ VERITAS ✦ AEQUITAS ✦ FIAT JUSTITIA ✦</textPath>
-  </text>
 </svg>

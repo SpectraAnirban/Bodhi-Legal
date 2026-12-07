@@ -323,11 +323,25 @@
   margin-top: 12px;
 }
 .att-name {
-  font-size: 34px;
-  line-height: 1.05;
-  font-weight: 500;
+  font-size: 46px;
+  line-height: 1.15;
+  font-weight: 400;
+  /* room for the script's swashes (the gold gradient is painted only inside the box) */
+  padding: 0.1em 0.3em 0.25em;
   color: #fff;
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.7);
+}
+/* hover / focus / featured: the name takes the home page's gold gradient
+   (a text-shadow would show through the clipped text, so the shadow becomes a drop-shadow) */
+.att-item:hover .att-name,
+.att-item:focus-within .att-name,
+.att-item.is-active .att-name {
+  background-image: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.7));
 }
 .att-hit,
 .att-panel {
@@ -429,9 +443,9 @@
     transition: opacity 0.5s var(--ease);
   }
   .att-name {
-    font-size: clamp(20px, 2.3cqw, 30px);
-    letter-spacing: 0.02em;
-    opacity: 0.75;
+    font-size: clamp(28px, 3.2cqw, 42px);
+    line-height: 1;
+    opacity: 0.9;
   }
   .att-inline {
     display: none;
