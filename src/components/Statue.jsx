@@ -4,27 +4,34 @@ import { EASE } from './Columns'
 import { bakeLayers } from './statueLayers'
 
 const SRC = `${import.meta.env.BASE_URL}images/justice.png`
-const ASPECT = 1333 / 2000 // width / height of the image
+const ASPECT = 1080 / 1350 // width / height of the image
+/** The figure's bounds (scales included) as fractions of the image. */
+const FIG = { left: 0.28, right: 0.81, top: 0.015, bottom: 0.99 }
 /** Each stacked copy of the image fills the box. */
 const IMG = 'statue-img absolute inset-0 size-full max-w-none object-contain select-none'
 
-/** Where the statue sits, in px, for each layout. cx is its horizontal centre. */
+/** Image box (cx = horizontal centre) that puts the figure itself at fcx / ftop with height fh. */
+function fromFigure(fcx, ftop, fh) {
+  const h = fh / (FIG.bottom - FIG.top)
+  const offset = ((FIG.left + FIG.right) / 2 - 0.5) * h * ASPECT
+  return { cx: fcx - offset, top: ftop - FIG.top * h, h }
+}
+
+/** Where the statue sits, in px, for each layout. */
 function placement(open, mobile, vw, vh) {
   if (mobile) {
-    return open ? { cx: vw * 0.74, top: vh * 0.02, h: vh * 0.36 } : { cx: vw * 0.5, top: vh * 0.06, h: vh * 0.52 }
+    return open ? fromFigure(vw * 0.74, vh * 0.04, vh * 0.31) : fromFigure(vw * 0.5, vh * 0.09, vh * 0.44)
   }
   if (open) {
     // Inner pages: zoomed in so the figure fills the 36vw sidebar from the
     // scales down to the thighs, the rest cropped off the bottom of the screen.
-    // The figure spans roughly 5%–83% of the image's width, so the image is
-    // sized to fit that span in the sidebar and nudged so it is centred.
     const side = vw * 0.36
-    const h = Math.min(vh * 1.6, (side * 1.2) / ASPECT)
-    return { cx: side / 2 + h * ASPECT * 0.06, top: 0, h }
+    const fh = Math.min(vh * 1.36, side * 1.53)
+    return fromFigure(side / 2, fh * 0.07, fh)
   }
   // Zoomed in, centred: the scales near the top of the screen and the figure
   // cropped at the hips, filling the page.
-  return { cx: vw * 0.5, top: -vh * 0.06, h: vh * 2.1 }
+  return fromFigure(vw * 0.5, vh * 0.066, vh * 1.79)
 }
 
 /**
@@ -43,8 +50,8 @@ function useAlphaMap() {
     const img = new Image()
     img.src = SRC
     img.onload = () => {
-      const w = 133
-      const h = 200
+      const w = 108
+      const h = 135
       const c = document.createElement('canvas')
       c.width = w
       c.height = h
