@@ -14,9 +14,9 @@ const MOVE = { duration: 1, ease: EASE }
  * - hovered: the hovered section id, or null
  * - mobile: phone layout (rows instead of columns)
  * - canHover: false on touch screens, which have no hover, so the words stay visible
- * - onHover(id | null), onOpen(id), onClose(): labels layer only
+ * - onHover(id | null), onOpen(id): labels layer only (Back lives in the section page header)
  */
-export function Columns({ layer, active, hovered, mobile, canHover, onHover, onOpen, onClose }) {
+export function Columns({ layer, active, hovered, mobile, canHover, onHover, onOpen }) {
   const open = active !== null
   const frame = mobile
     ? { width: '100vw', top: open ? '0vh' : '57vh', height: open ? '40vh' : '43vh' }
@@ -110,18 +110,6 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                       </motion.p>
                     )}
                   </AnimatePresence>
-                  {isActive && (
-                    <button
-                      type="button"
-                      className="focus-ring pointer-events-auto cursor-pointer py-1 text-sm font-medium text-gold transition-opacity duration-200 hover:opacity-80"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onClose?.()
-                      }}
-                    >
-                      ← Back
-                    </button>
-                  )}
                 </div>
               </>
             )}

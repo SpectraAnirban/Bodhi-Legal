@@ -60,17 +60,17 @@ export function HomeFooter({ visible }) {
               — Thomas Hobbes
             </cite>
           </blockquote>
-          <nav className="flex gap-2 max-md:gap-3.5" aria-label="Contact">
+          <nav className="flex gap-2.5 max-md:gap-3.5" aria-label="Contact">
             {LINKS.map((l) => (
               <a
                 key={l.label}
-                className="pointer-events-auto grid size-[30px] cursor-pointer place-items-center rounded-full border border-gold/35 bg-black/40 text-gold transition duration-250 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-[#0b0905] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-gold max-md:size-[34px]"
+                className="pointer-events-auto grid size-[38px] cursor-pointer place-items-center rounded-full border border-gold/35 bg-black/40 text-gold transition duration-250 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-[#0b0905] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-gold max-md:size-[38px]"
                 href={l.href}
                 aria-label={l.label}
                 title={l.label}
                 {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
               >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {l.icon}
                 </svg>
               </a>

@@ -194,6 +194,7 @@
   .statue--static .statue-lit {
     -webkit-mask-image: none;
     mask-image: none;
+    overflow: hidden;
   }
 
   /* Soft halo in the air around the cursor, behind the statue. It extends far
@@ -241,4 +242,392 @@
   to {
     opacity: 0.95;
   }
+}
+
+/* ---------- People: attorneys row (ported from the old "Our Attorneys" page) ----------
+ * Sized by the section page's own width (container query), not the viewport.
+ * Narrow (< 520px): cards stack, portrait on top, profile underneath.
+ * Wide: three equal portraits in a row; hover / focus features one, which widens
+ * and opens its profile beside it while the other two narrow.
+ */
+.att-scope {
+  container-type: inline-size;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.att-track {
+  display: grid;
+  gap: 40px;
+}
+.att-item {
+  position: relative;
+}
+.att-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Portrait: a transparent cut-out whose edges fade into the page */
+.att-photo-box {
+  position: relative;
+  aspect-ratio: 100 / 88;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+}
+.att-photo {
+  position: absolute;
+  inset: 4% 0 0;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.9s var(--ease);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 30%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 30%);
+}
+.att-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%);
+}
+.att-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  background: linear-gradient(to top, rgb(5 5 5 / 0) 0%, rgb(5 5 5 / 0.6) 22%, rgb(5 5 5 / 0.35) 55%, rgb(5 5 5 / 0) 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
+}
+/* a soft light sweeps across the portrait once on hover */
+.att-photo-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 236 190 / 0.13) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  transition: background-position 0s linear 0.9s, opacity 0.4s var(--ease);
+}
+.att-card:hover .att-photo-box::after {
+  opacity: 1;
+  background-position: -20% 0;
+  transition: background-position 1.2s var(--ease), opacity 0.3s var(--ease);
+}
+
+.att-text {
+  position: relative;
+  margin-top: -36px;
+  pointer-events: none;
+}
+.att-inline {
+  pointer-events: auto;
+  margin-top: 12px;
+}
+.att-name {
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 500;
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.7);
+}
+.att-hit,
+.att-panel {
+  display: none;
+}
+
+.att-badge {
+  color: var(--color-gold);
+  background-color: rgb(212 180 106 / 0.08);
+  border: 1px solid rgb(212 180 106 / 0.4);
+  transition: transform 0.4s var(--ease), background-color 0.4s ease, color 0.4s ease;
+}
+.att-badge:hover {
+  color: #0a0b0f;
+  background-color: var(--color-gold);
+  transform: translateY(-2px);
+}
+
+.att-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(212 180 106 / 0.4) transparent;
+}
+
+/* ---- wide: the featured row ----
+   u = 1/94 of the row. At rest each card is 94/3 u. Featured: portrait 26u + profile 34u,
+   the others 17u each (wide enough to keep a whole face): 26 + 34 + 2 x 17 = 94u, so the
+   row width never changes. Each portrait is clipped to its own card, so a growing card
+   never paints over its neighbour.
+   Height: 44u, but never taller than the screen leaves under the page's header, title and
+   footer (about 150px + 18vh, as their spacing scales with the screen height), so the row
+   fills the panel without making it scroll. */
+@container (min-width: 520px) {
+  .att-track {
+    --gap: clamp(20px, 2.4cqw, 36px);
+    --u: calc((100cqw - 2 * var(--gap)) / 94);
+    --row-h: min(calc(var(--u) * 44), max(280px, calc(100dvh - 150px - 18vh)));
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .att-track > .att-item {
+    flex: none;
+    width: calc(var(--u) * 94 / 3);
+    height: var(--row-h);
+    transition: width 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+    contain: layout style;
+  }
+  .att-track.has-active > .att-item {
+    width: calc(var(--u) * 17);
+  }
+  .att-track.has-active > .att-item.is-active {
+    width: calc(var(--u) * 60);
+  }
+
+  .att-card {
+    height: 100%;
+    width: 100%;
+    max-width: calc(var(--u) * 94 / 3);
+    justify-content: flex-end;
+    transition: max-width 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .att-track.has-active .att-item.is-active .att-card {
+    max-width: calc(var(--u) * 26);
+  }
+  .att-photo-box {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow: hidden;
+  }
+  .att-photo {
+    inset: auto 0 0;
+    height: 86%;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .att-photo img {
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  .att-track.has-active .att-item:not(.is-active) .att-photo img {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  }
+  .att-item.is-active .att-photo {
+    transform: translateZ(0) scale(1.06);
+  }
+  .att-track.has-active .att-item:not(.is-active) .att-card:not(:hover) .att-photo {
+    opacity: 0.72;
+  }
+
+  .att-text {
+    margin-top: 0;
+    padding: 0 12px clamp(18px, 2.4cqw, 34px);
+    text-align: center;
+    transition: opacity 0.5s var(--ease);
+  }
+  .att-name {
+    font-size: clamp(20px, 2.3cqw, 30px);
+    letter-spacing: 0.02em;
+    opacity: 0.75;
+  }
+  .att-inline {
+    display: none;
+  }
+  /* the featured card's name moves to its profile */
+  .att-item.is-active .att-text {
+    opacity: 0;
+  }
+
+  .att-hit {
+    display: block;
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  .att-hit:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  .att-panel {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--u) * 26);
+    width: calc(var(--u) * 34);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px 0 16px clamp(24px, 3cqw, 48px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-12px);
+    /* leaving: the profile fades out quickly, before the card narrows */
+    transition: opacity 0.2s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .att-item.is-active .att-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    /* opening: the profile fades in once the card has mostly opened */
+    transition: opacity 0.6s var(--ease) 0.45s, transform 0.7s var(--ease) 0.45s, visibility 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .att-track > .att-item,
+  .att-card,
+  .att-photo,
+  .att-photo-box::after,
+  .att-text,
+  .att-panel,
+  .att-item.is-active .att-panel,
+  .att-badge {
+    transition: none;
+  }
+}
+
+/* ---------- Practice pages (ported from the old site) ---------- */
+
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer components {
+  /* Glass card: translucent fill, hairline light edge, top highlight, soft depth.
+     In the components layer, so utility classes (bg-*, border-*) can still override it. */
+  .card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.065) 0%, rgb(255 255 255 / 0.02) 45%, rgb(255 255 255 / 0.012) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 24px 48px -28px rgb(0 0 0 / 0.9);
+  }
+
+  /* Names on the Individuals cards: white, a gold gradient sweeps in when the card is hovered */
+  .title-gold {
+    background-image: linear-gradient(100deg, #ffffff 0%, #ffffff 42%, #d4b46a 58%, #a9843f 100%);
+    background-size: 250% 100%;
+    background-position: 0% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* room for descenders so the gradient isn't clipped */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+    transition: background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .title-gold,
+  .group:focus-visible .title-gold {
+    background-position: 100% 0;
+  }
+}
+
+/* Institutional clients: marquee rows; names fade out at the panel edges */
+.corp-row {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+.corp-cell {
+  flex: none;
+  width: clamp(180px, 26cqw, 340px);
+  min-height: clamp(96px, 12cqw, 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px clamp(12px, 2cqw, 28px);
+  /* only vertical dividers between names */
+  border-right: 1px solid rgb(255 255 255 / 0.06);
+}
+/* name: plain white at rest; on hover / focus a grey gradient sweeps across the letters */
+.corp-name {
+  display: inline-block;
+  max-width: 12em;
+  color: transparent;
+  background-image: linear-gradient(100deg, rgb(255 255 255 / 0.86) 0%, rgb(255 255 255 / 0.86) 40%, #b5b5b5 52%, #8a8a8a 72%, #5f5f5f 100%);
+  background-size: 260% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.corp-cell:hover .corp-name,
+.corp-cell:focus-within .corp-name {
+  background-position: 100% 0;
+  opacity: 0.75;
+}
+
+/* Individuals: card height = card width x --ratio (narrow panel carousel) */
+.people-track { --ratio: 1.512; }
+@media (max-height: 900px) {
+  .people-track { --ratio: 1.36; }
+}
+/* Wide panel: slim strips carry the name vertically (reading bottom to top); an open strip turns
+   it back to horizontal. While one is open, the other names shrink a little. */
+@container (min-width: 700px) {
+  .people-track .person-name {
+    transform: none !important;
+    transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: person-name-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  }
+  .people-track > li:not(:hover):not(:focus-within) .person-name {
+    animation-name: person-name-in-v;
+    animation-delay: 0.1s;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    /* turn about the name's centre (the open state's origin-bottom-left would push it out of the strip) */
+    transform-origin: 50% 50%;
+    rotate: 180deg;
+    font-size: clamp(15px, 1.9cqw, 21px);
+    line-height: 1.1;
+    /* gold text is clipped to the glyphs, so lift it off bright portraits with a drop shadow */
+    filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.95)) drop-shadow(0 0 2px rgb(0 0 0 / 0.8));
+  }
+  .people-track > li:not(:hover):not(:focus-within) .person-cap {
+    display: flex;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .people-track > li:not(:hover):not(:focus-within) .person-shade {
+    height: 78%;
+  }
+  .people-track:has(> .is-expandable:hover, > .is-expandable:focus-within) > li:not(:hover):not(:focus-within) .person-name {
+    scale: 0.85;
+  }
+}
+/* two identical keyframe sets, so switching state restarts the animation */
+@keyframes person-name-in {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes person-name-in-v {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+  .people-track .person-name { animation: none !important; transition: none; }
+  .title-gold,
+  .corp-name { transition: none; }
 }

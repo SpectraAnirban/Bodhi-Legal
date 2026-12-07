@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import { SECTION_BY_ID } from './data/sections'
+import { PRACTICE_PAGE_BY_SLUG } from './data/practice'
 import { Columns } from './components/Columns'
 import { SectionPage } from './components/SectionPage'
 import { CursorLight } from './components/CursorLight'
@@ -8,10 +9,14 @@ import { Statue } from './components/Statue'
 import { Logo } from './components/Logo'
 import { HomeFooter } from './components/HomeFooter'
 
-/** The open section from the URL (#/people), or null on the home page. */
-function idFromHash() {
-  const id = window.location.hash.replace(/^#\/?/, '')
-  return id in SECTION_BY_ID ? id : null
+/** Inner pages a section can open (#/practice/individuals), by section id. */
+const SUB_PAGES = { practice: PRACTICE_PAGE_BY_SLUG }
+
+/** The open section and inner page from the URL (#/practice/individuals). */
+function routeFromHash() {
+  const [id, sub] = window.location.hash.replace(/^#\/?/, '').split('/')
+  if (!(id in SECTION_BY_ID)) return { id: null, sub: null }
+  return { id, sub: sub && SUB_PAGES[id]?.[sub] ? sub : null }
 }
 
 function useMediaQuery(query) {
@@ -51,7 +56,9 @@ function useCanHover() {
 }
 
 export default function App() {
-  const [active, setActive] = useState(idFromHash) // open section id, or null
+  const [route, setRoute] = useState(routeFromHash)
+  const active = route.id // open section id, or null
+  const sub = route.sub // open inner page slug, or null
   const [hovered, setHovered] = useState(null) // hovered section id, or null
   const [statueHover, setStatueHover] = useState(false)
   const mobile = useMediaQuery('(max-width: 820px)')
@@ -60,28 +67,43 @@ export default function App() {
   const open = useCallback((id) => {
     setHovered(null)
     window.history.pushState(null, '', `#/${id}`)
-    setActive(id)
+    setRoute({ id, sub: null })
   }, [])
 
   const close = useCallback(() => {
     window.history.pushState(null, '', window.location.pathname + window.location.search)
-    setActive(null)
+    setRoute({ id: null, sub: null })
+  }, [])
+
+  /** Within the open section: show an inner page, or the section's own page (slug null). */
+  const navigate = useCallback((slug) => {
+    const { id } = routeFromHash()
+    if (!id) return
+    window.history.pushState(null, '', slug ? `#/${id}/${slug}` : `#/${id}`)
+    setRoute({ id, sub: slug })
   }, [])
 
   useEffect(() => {
-    const onPop = () => setActive(idFromHash())
-    const onKey = (e) => e.key === 'Escape' && close()
+    const onPop = () => setRoute(routeFromHash())
+    // Esc steps back one level: inner page -> its section -> home
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      const r = routeFromHash()
+      if (r.sub) navigate(null)
+      else close()
+    }
     window.addEventListener('popstate', onPop)
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('popstate', onPop)
       window.removeEventListener('keydown', onKey)
     }
-  }, [close])
+  }, [close, navigate])
 
   useEffect(() => {
-    document.title = active ? `${SECTION_BY_ID[active].word} · Bodhi Legal` : 'Bodhi Legal'
-  }, [active])
+    const parts = [sub && SUB_PAGES[active][sub].card, active && SECTION_BY_ID[active].word, 'Bodhi Legal']
+    document.title = parts.filter(Boolean).join(' · ')
+  }, [active, sub])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -114,11 +136,10 @@ export default function App() {
           canHover={canHover}
           onHover={setHovered}
           onOpen={open}
-          onClose={close}
         />
 
         <AnimatePresence mode="wait">
-          {active && <SectionPage key={active} section={SECTION_BY_ID[active]} onClose={close} />}
+          {active && <SectionPage key={active} section={SECTION_BY_ID[active]} sub={sub} onNavigate={navigate} onClose={close} />}
         </AnimatePresence>
 
         <HomeFooter visible={!active} />
