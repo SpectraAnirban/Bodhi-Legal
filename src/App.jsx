@@ -114,7 +114,7 @@ export default function App() {
         <div
           aria-hidden
           className={`bg-law pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000 ${
-            active ? 'opacity-0' : 'opacity-[0.16] max-md:opacity-[0.15]'
+            active ? 'opacity-0' : 'opacity-[0.26] max-md:opacity-[0.24]'
           }`}
         />
 

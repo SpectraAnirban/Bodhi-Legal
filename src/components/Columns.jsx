@@ -54,10 +54,10 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
             onClick={isGlass || open ? undefined : () => onOpen?.(s.id)}
           >
             {isGlass ? (
-              // Light pooling at the foot of the hovered or open column
+              // Light pooling at the foot of the hovered column
               <div
                 className={`bg-col-glow absolute inset-0 transition-opacity duration-600 motion-reduce:transition-none ${
-                  isHovered || isActive ? 'opacity-100' : 'opacity-0'
+                  isHovered && !isActive ? 'opacity-100' : 'opacity-0'
                 }`}
               />
             ) : (
@@ -87,8 +87,8 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                 <div
                   className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-3 ${
                     isActive
-                      ? // Inner pages: on a fade to black at the foot of the sidebar
-                        'bg-sidebar-fade bottom-0 pt-[22vh] pb-[4vh] max-md:top-0 max-md:items-start max-md:justify-end max-md:px-5 max-md:pt-0 max-md:pb-5'
+                      ? // Inner pages: at the foot of the sidebar
+                        'bottom-0 pt-[22vh] pb-[4vh] max-md:top-0 max-md:items-start max-md:justify-end max-md:px-5 max-md:pt-0 max-md:pb-5'
                       : // Home: just above the footer; centred in its row on phones
                         'bottom-[calc(2vh+var(--footer-h))] max-md:top-0 max-md:bottom-0 max-md:justify-center'
                   }`}

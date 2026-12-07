@@ -102,10 +102,6 @@
 }
 
 /* Inner pages: the word and Back link sit on a fade to black. */
-@utility bg-sidebar-fade {
-  background: linear-gradient(to top, #000 30%, rgb(0 0 0 / 0.7) 60%, transparent);
-}
-
 /* Footer hairline, fading out at both ends */
 @utility bg-gold-rule {
   background: linear-gradient(to right, transparent, rgb(212 180 106 / 0.45) 20%, rgb(212 180 106 / 0.45) 80%, transparent);
@@ -113,9 +109,7 @@
 
 /* Section page panel: a faint gold glow in the top corner */
 @utility bg-page {
-  background:
-    radial-gradient(70% 45% at 0% 0%, rgb(212 180 106 / 0.08), transparent 65%),
-    var(--color-panel);
+  background: #000;
 }
 
 /* Polished-gold button */
