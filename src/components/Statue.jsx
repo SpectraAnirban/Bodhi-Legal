@@ -23,9 +23,9 @@ function placement(open, mobile, vw, vh) {
     return open ? fromFigure(vw * 0.74, vh * 0.04, vh * 0.31) : fromFigure(vw * 0.5, vh * 0.09, vh * 0.44)
   }
   if (open) {
-    // Inner pages: zoomed in so the figure fills the 36vw sidebar from the
+    // Inner pages: zoomed in so the figure fills the 30vw sidebar from the
     // scales down to the thighs, the rest cropped off the bottom of the screen.
-    const side = vw * 0.36
+    const side = vw * 0.3
     const fh = Math.min(vh * 1.36, side * 1.53)
     return fromFigure(side / 2, fh * 0.07, fh)
   }

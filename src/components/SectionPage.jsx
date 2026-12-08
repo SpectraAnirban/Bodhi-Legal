@@ -67,7 +67,7 @@ export function SectionPage({ section, sub = null, onNavigate, onClose }) {
   return (
     <motion.main
       ref={mainRef}
-      className="bg-page fixed inset-y-0 right-0 left-[36vw] z-[4] cursor-auto overflow-y-auto border-l border-gold/25 max-md:top-[40vh] max-md:left-0 max-md:border-t max-md:border-l-0"
+      className="bg-page fixed inset-y-0 right-0 left-[30vw] z-[4] cursor-auto overflow-y-auto border-l border-gold/25 max-md:top-[40vh] max-md:left-0 max-md:border-t max-md:border-l-0"
       initial={{ opacity: 0, x: 80 }}
       animate={{ opacity: 1, x: 0, transition: { duration: 0.9, ease: EASE, delay: 0.25 } }}
       exit={{ opacity: 0, x: 60, transition: { duration: 0.4, ease: EASE } }}
@@ -222,7 +222,7 @@ export function SectionPage({ section, sub = null, onNavigate, onClose }) {
           </motion.div>
         )}
 
-        <motion.footer className={`mt-[clamp(16px,4vh,64px)] text-[13px] text-ink/45 ${fill ? 'text-center' : ''}`} variants={item}>
+        <motion.footer className={`mt-[clamp(16px,4vh,64px)] text-[13px] text-ink/30 ${fill ? 'text-center' : ''}`} variants={item}>
           © {new Date().getFullYear()} Bodhi Legal. All rights reserved.
         </motion.footer>
       </motion.div>

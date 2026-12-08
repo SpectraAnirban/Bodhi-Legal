@@ -20,7 +20,7 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
   const open = active !== null
   const frame = mobile
     ? { width: '100vw', top: open ? '0vh' : '57vh', height: open ? '40vh' : '43vh' }
-    : { width: open ? '36vw' : '100vw', top: '0vh', height: '100vh' }
+    : { width: open ? '30vw' : '100vw', top: '0vh', height: '100vh' }
   const isGlass = layer === 'glass'
 
   return (
