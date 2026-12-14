@@ -97,9 +97,8 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                     {showWord && (
                       <motion.p
                         key="word"
-                        // Signature-style script in brushed gold. Generous padding
-                        // stops the gradient clip from cutting off the long swashes.
-                        className="gold-text relative whitespace-nowrap px-[0.45em] pt-[0.1em] pb-[0.3em] font-script text-[clamp(72px,7vw,116px)] leading-[1.15] max-md:text-[46px]"
+                        // Clean sans-serif labels in brushed gold.
+                        className="gold-text relative whitespace-nowrap px-[0.45em] py-[0.2em] font-sans text-[clamp(40px,5vw,80px)] leading-none font-medium tracking-[-0.04em] max-md:text-[36px]"
                         aria-hidden
                         initial={{ opacity: 0, y: 36, scale: 0.92, filter: 'blur(10px)' }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}

@@ -105,7 +105,7 @@ export function Statue({ open, mobile, canHover, hovered, onHover }) {
   movingRef.current = moving
 
   // Pre-render the graded layers once the entrance animation has settled.
-  // Swapping them in re-rasterises four large images, so a result that arrives
+  // Swapping them in re-rasterises three large images, so a result that arrives
   // mid-move waits until she has arrived.
   const [ready, setReady] = useState(null)
   useEffect(() => {
@@ -201,7 +201,7 @@ export function Statue({ open, mobile, canHover, hovered, onHover }) {
   const tx = target.cx - (target.h * ASPECT) / 2 - homeLeft
   const ty = target.top - home.top
   const pose = hoverPose(hovered, canHover && !open && !mobile)
-  const layers = baked ?? { rim: SRC, base: SRC, key: SRC, lit: SRC }
+  const layers = baked ?? { base: SRC, key: SRC, lit: SRC }
 
   return (
     <motion.div
@@ -226,10 +226,8 @@ export function Statue({ open, mobile, canHover, hovered, onHover }) {
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         >
-          {/* Back to front: air glow around the cursor, backlight halo, the dim
-              statue, a fixed key light from above, then the cursor's pin light. */}
-          <span className="statue-glow" />
-          <img className={`${IMG} statue-rim`} src={layers.rim} alt="" draggable={false} decoding="async" />
+          {/* Back to front: the dim statue, a fixed key light from above, then
+              the cursor's pin light. */}
           <img className={`${IMG} statue-base`} src={layers.base} alt="" draggable={false} decoding="async" />
           <img className={`${IMG} statue-key`} src={layers.key} alt="" draggable={false} decoding="async" />
           <img className={`${IMG} statue-lit`} src={layers.lit} alt="" draggable={false} decoding="async" />
