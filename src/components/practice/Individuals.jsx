@@ -52,15 +52,32 @@ const EASE_CSS = 'ease-[cubic-bezier(.22,1,.36,1)]'
    (a neighbour is expanded). --card is set on the track. */
 const portraitW = 'w-[min(100%,calc(var(--card)*var(--zoom,1)))] @min-[700px]:w-[min(100%,var(--open))]'
 
-/* wide panel strips: the portraits are drawn at different head sizes, so each one gets its own framing
-   (frame in site.js) while the strip is closed: the picture is shortened to frame.scale of the strip height (it still fills
-   the width, fading into black at the bottom under the name) and slid sideways to centre the face. */
-const STRIP_FRAME = [
-  'pointer-events-none object-top @min-[700px]:h-[calc(var(--fs,1)*100%)] @min-[700px]:[object-position:var(--fx,50%)_0%] @min-[700px]:[mask-image:linear-gradient(to_bottom,#000_78%,transparent)]',
-  // opened card: back to the full picture, filling the whole height
-  '@min-[700px]:group-hover/item:h-full @min-[700px]:group-hover/item:[object-position:50%_0%] @min-[700px]:group-hover/item:[mask-image:none]',
-  '@min-[700px]:group-focus-within/item:h-full @min-[700px]:group-focus-within/item:[object-position:50%_0%] @min-[700px]:group-focus-within/item:[mask-image:none]',
-].join(' ')
+/* Wide panel thumbnail: a small portrait at the top of the strip, its sides and foot faded into the
+   card. When the strip opens it grows to --thumb and settles at the top-left corner; the bio text
+   flows beside it and then spans the full width below it (OpenPanel floats a matching spacer).
+   --st follows the bio's scroll so the picture scrolls with the text. */
+const THUMB_OPEN =
+  'group-hover/item:left-[var(--pad)] group-hover/item:top-[var(--pad)] group-hover/item:w-[var(--thumb)] group-hover/item:translate-y-[calc(-1*var(--st,0px))] ' +
+  'group-focus-within/item:left-[var(--pad)] group-focus-within/item:top-[var(--pad)] group-focus-within/item:w-[var(--thumb)] group-focus-within/item:translate-y-[calc(-1*var(--st,0px))]'
+const THUMB_MASK =
+  '[mask-image:radial-gradient(ellipse_62%_68%_at_50%_42%,#000_55%,transparent_100%)]'
+
+function Thumb({ p, priority }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute left-[18%] top-[clamp(14px,1.6vw,24px)] z-0 hidden aspect-[4/5] w-[64%] transition-[width,left,top] duration-700 ${EASE_CSS} motion-reduce:transition-none @min-[700px]:block ${THUMB_OPEN}`}
+    >
+      <img
+        src={p.photo}
+        alt=""
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        className={`h-full w-full object-cover [object-position:var(--fx,50%)_0%] ${THUMB_MASK}`}
+      />
+    </div>
+  )
+}
 
 /* In a narrow panel (under 700px) there is no room to widen a card, so tapping it opens a modal
    instead. Measured on the carousel itself, to match its container queries. */
@@ -73,16 +90,24 @@ const isSmallScreen = () => (carouselEl ? carouselEl.clientWidth < SMALL_W : tru
  * Text has a fixed width so it never re-wraps while the card animates. It matches the open card's
  * final width (small screens: 2.4 cards; wide panel: --panel), so its text is never cut off.
  */
-function BioPanel({ p }) {
+function OpenPanel({ p }) {
   const show =
-    'group-hover/item:opacity-100 group-hover/item:translate-x-0 group-hover/item:delay-200 group-focus-within/item:opacity-100 group-focus-within/item:translate-x-0 group-focus-within/item:delay-200'
+    'group-hover/item:opacity-100 group-hover/item:delay-200 group-focus-within/item:opacity-100 group-focus-within/item:delay-200'
+  // the thumbnail is positioned outside this scroller, so it follows the scroll through --st
+  const onScroll = (e) => {
+    e.currentTarget.closest('figure')?.style.setProperty('--st', `${e.currentTarget.scrollTop}px`)
+  }
   return (
     <div
-      className={`absolute inset-y-0 left-[calc(var(--card)*var(--zoom,1))] z-10 hidden w-[calc(var(--card)*2.4)] @min-[700px]:left-[var(--open)] @min-[700px]:w-[var(--panel)] translate-x-4 flex-col border-l border-white/10 px-[clamp(16px,1.3vw,26px)] py-[clamp(16px,1.2vw,24px)] opacity-0 transition-[opacity,transform] duration-500 ${EASE_CSS} @min-[700px]:flex ${show} motion-reduce:transition-none`}
+      onScroll={onScroll}
+      className={`absolute inset-y-0 left-0 z-10 hidden w-[calc(var(--open)+var(--panel))] overflow-y-auto p-[var(--pad)] opacity-0 transition-opacity duration-500 ${EASE_CSS} @min-[700px]:block ${show} motion-reduce:transition-none [scrollbar-width:thin]`}
     >
-      <p className="text-[11px] font-normal uppercase tracking-[0.22em] text-gold">{p.role}</p>
-      <span aria-hidden="true" className="mt-3 block h-px w-10 shrink-0 bg-gradient-to-r from-gold to-[#8c6a2c]" />
-      <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 text-[13px] leading-[1.45] text-white/80 [scrollbar-width:thin]">
+      {/* room for the thumbnail: text sits beside it, then runs full width underneath */}
+      <span aria-hidden="true" className="float-left mb-3 mr-[clamp(16px,1.4vw,24px)] block aspect-[4/5] w-[var(--thumb)]" />
+      <p className="pt-1 text-[11px] font-normal uppercase tracking-[0.22em] text-gold">{p.role}</p>
+      <h3 className="title-gold mt-2 font-serif text-[clamp(22px,2.2cqw,30px)] font-medium leading-[1.05] tracking-[-0.03em]">{p.name}</h3>
+      <span aria-hidden="true" className="mt-3 block h-px w-10 bg-gradient-to-r from-gold to-[#8c6a2c]" />
+      <div className="mt-3 space-y-3 text-[13px] leading-[1.5] text-white/80">
         {p.bio.map((para) => (
           <p key={para.slice(0, 24)}>{para}</p>
         ))}
@@ -224,18 +249,21 @@ function PersonCard({ p, index, onOpen, copy = false }) {
         src={p.photo}
         alt={`Illustrated portrait of ${p.name}`}
         priority={index < 4}
-        className={`absolute inset-y-0 left-0 -z-10 bg-black! ${portraitW}`}
-        imgClassName={STRIP_FRAME}
+        className={`absolute inset-y-0 left-0 -z-10 bg-black! @min-[700px]:hidden ${portraitW}`}
+        imgClassName="object-top"
       />
-      {/* soft fade so the name reads over the portrait */}
-      <div aria-hidden="true" className={`person-shade absolute bottom-0 left-0 -z-10 h-1/2 bg-linear-to-t from-black via-black/75 to-transparent ${portraitW}`} />
-      <figcaption className={`person-cap absolute bottom-0 left-0 px-4 pb-[clamp(12px,1.4vw,28px)] @min-[480px]:px-5 ${portraitW}`}>
+      {/* soft fade so the name reads over the portrait (small screens) */}
+      <div aria-hidden="true" className={`person-shade absolute bottom-0 left-0 -z-10 h-1/2 bg-linear-to-t from-black via-black/75 to-transparent @min-[700px]:hidden ${portraitW}`} />
+      {/* wide panel: small blended thumbnail that grows to the top-left when the strip opens */}
+      <Thumb p={p} priority={index < 4} />
+      {/* the open panel carries its own name heading, so the strip's caption steps aside */}
+      <figcaption className={`person-cap absolute bottom-0 left-0 px-4 pb-[clamp(12px,1.4vw,28px)] @min-[480px]:px-5 ${hasBio ? '@min-[700px]:group-hover/item:hidden @min-[700px]:group-focus-within/item:hidden' : ''} ${portraitW}`}>
         <span className="person-name block font-serif font-medium origin-bottom-left text-[19px] leading-[1] tracking-[-0.03em] @min-[480px]:text-[22px] @min-[700px]:text-[clamp(17px,2cqw,24px)]">
           {/* inline, so the gold text-clip covers a long word that overflows a narrowed card */}
           <span className="title-gold box-decoration-clone">{p.name}</span>
         </span>
       </figcaption>
-      {hasBio && <BioPanel p={p} />}
+      {hasBio && <OpenPanel p={p} />}
       {hasBio && (
         /* small screens: hint that the card opens */
         <span aria-hidden="true" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/40 bg-black/50 text-white backdrop-blur-sm @min-[700px]:hidden">
@@ -489,7 +517,7 @@ function PeopleCarousel({ people }) {
         onPointerCancel={endDrag}
         onDragStart={(e) => e.preventDefault()}
         style={{ '--n': people.length }}
-        className={`people-track -my-3 @min-[700px]:-my-[clamp(56px,5vw,96px)] flex ${loop ? '' : 'snap-x snap-mandatory'} gap-[var(--gap)] py-3 @min-[700px]:py-[clamp(56px,5vw,96px)] overflow-x-auto overscroll-x-contain [container-type:inline-size] [--card:calc((100cqw-(var(--per)-1)*var(--gap))/var(--per))] [--gap:14px] [--per:1.6] [scrollbar-width:none] @min-[480px]:[--gap:20px] @min-[480px]:[--per:2.6] @min-[700px]:[--card:clamp(48px,6.4cqw,110px)] @min-[700px]:[--gap:10px] @min-[700px]:[--open:clamp(180px,24cqw,340px)] @min-[700px]:[--panel:clamp(240px,32cqw,460px)] @min-[700px]:[--h:clamp(260px,calc(100dvh_-_260px_-_22vh),500px)] [&::-webkit-scrollbar]:hidden ${
+        className={`people-track -my-3 @min-[700px]:-my-[clamp(56px,5vw,96px)] flex ${loop ? '' : 'snap-x snap-mandatory'} gap-[var(--gap)] py-3 @min-[700px]:py-[clamp(56px,5vw,96px)] overflow-x-auto overscroll-x-contain [container-type:inline-size] [--card:calc((100cqw-(var(--per)-1)*var(--gap))/var(--per))] [--gap:14px] [--per:1.6] [scrollbar-width:none] @min-[480px]:[--gap:20px] @min-[480px]:[--per:2.6] @min-[700px]:[--card:clamp(48px,6.4cqw,110px)] @min-[700px]:[--gap:10px] @min-[700px]:[--open:clamp(180px,24cqw,340px)] @min-[700px]:[--panel:clamp(240px,32cqw,460px)] @min-[700px]:[--thumb:clamp(130px,14cqw,200px)] @min-[700px]:[--pad:clamp(16px,1.4vw,26px)] @min-[700px]:[--h:clamp(260px,calc(100dvh_-_260px_-_22vh),500px)] [&::-webkit-scrollbar]:hidden ${
           scrollable ? (dragging ? 'cursor-grabbing select-none' : 'cursor-grab') : ''
         }`}
       >

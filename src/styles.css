@@ -8,6 +8,17 @@
  *   and can't be expressed as utility classes
  */
 
+/* Anssel (licensed display font) for the home page section words. Files live in public/fonts/. */
+@font-face {
+  font-family: 'Anssel';
+  src:
+    url('/fonts/Anssel.woff2') format('woff2'),
+    url('/fonts/Anssel.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* `max-md:` = the phone layout (820px and narrower). */
   --breakpoint-md: 821px;
@@ -21,6 +32,8 @@
 
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* home page section words */
+  --font-display: 'Anssel', 'Inter Variable', 'Helvetica Neue', system-ui, sans-serif;
   --font-script: 'Mrs Saint Delafield', 'Brush Script MT', cursive;
 }
 
