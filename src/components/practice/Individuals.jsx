@@ -104,10 +104,14 @@ function OpenPanel({ p }) {
     >
       {/* room for the thumbnail: text sits beside it, then runs full width underneath */}
       <span aria-hidden="true" className="float-left mb-3 mr-[clamp(16px,1.4vw,24px)] block aspect-[4/5] w-[var(--thumb)]" />
-      <p className="pt-1 text-[11px] font-normal uppercase tracking-[0.22em] text-gold">{p.role}</p>
-      <h3 className="title-gold mt-2 font-serif text-[clamp(22px,2.2cqw,30px)] font-medium leading-[1.05] tracking-[-0.03em]">{p.name}</h3>
-      <span aria-hidden="true" className="mt-3 block h-px w-10 bg-gradient-to-r from-gold to-[#8c6a2c]" />
-      <div className="mt-3 space-y-3 text-[13px] leading-[1.5] text-white/80">
+      {/* flow-root: the heading block sits beside the floated thumbnail, so its gold rule starts
+          at the text's left edge instead of hiding behind the picture */}
+      <div className="flow-root">
+        <p className="pt-1 text-[12px] font-normal uppercase tracking-[0.22em] text-gold">{p.role}</p>
+        <h3 className="title-gold mt-2 font-serif text-[clamp(26px,2.7cqw,38px)] font-medium leading-[1.05] tracking-[-0.03em]">{p.name}</h3>
+        <span aria-hidden="true" className="mt-3 block h-px w-12 bg-gradient-to-r from-gold to-[#8c6a2c]" />
+      </div>
+      <div className="mt-4 space-y-3 text-[clamp(14px,1.15cqw,16px)] leading-[1.6] text-white/85">
         {p.bio.map((para) => (
           <p key={para.slice(0, 24)}>{para}</p>
         ))}
@@ -517,7 +521,7 @@ function PeopleCarousel({ people }) {
         onPointerCancel={endDrag}
         onDragStart={(e) => e.preventDefault()}
         style={{ '--n': people.length }}
-        className={`people-track -my-3 @min-[700px]:-my-[clamp(56px,5vw,96px)] flex ${loop ? '' : 'snap-x snap-mandatory'} gap-[var(--gap)] py-3 @min-[700px]:py-[clamp(56px,5vw,96px)] overflow-x-auto overscroll-x-contain [container-type:inline-size] [--card:calc((100cqw-(var(--per)-1)*var(--gap))/var(--per))] [--gap:14px] [--per:1.6] [scrollbar-width:none] @min-[480px]:[--gap:20px] @min-[480px]:[--per:2.6] @min-[700px]:[--card:clamp(48px,6.4cqw,110px)] @min-[700px]:[--gap:10px] @min-[700px]:[--open:clamp(180px,24cqw,340px)] @min-[700px]:[--panel:clamp(240px,32cqw,460px)] @min-[700px]:[--thumb:clamp(130px,14cqw,200px)] @min-[700px]:[--pad:clamp(16px,1.4vw,26px)] @min-[700px]:[--h:clamp(260px,calc(100dvh_-_260px_-_22vh),500px)] [&::-webkit-scrollbar]:hidden ${
+        className={`people-track -my-3 @min-[700px]:-my-[clamp(56px,5vw,96px)] flex ${loop ? '' : 'snap-x snap-mandatory'} gap-[var(--gap)] py-3 @min-[700px]:py-[clamp(56px,5vw,96px)] overflow-x-auto overscroll-x-contain [container-type:inline-size] [--card:calc((100cqw-(var(--per)-1)*var(--gap))/var(--per))] [--gap:14px] [--per:1.6] [scrollbar-width:none] @min-[480px]:[--gap:20px] @min-[480px]:[--per:2.6] @min-[700px]:[--card:clamp(48px,6.4cqw,110px)] @min-[700px]:[--gap:10px] @min-[700px]:[--open:clamp(180px,24cqw,340px)] @min-[700px]:[--panel:clamp(260px,36cqw,540px)] @min-[700px]:[--thumb:clamp(120px,12cqw,180px)] @min-[700px]:[--pad:clamp(18px,1.6vw,28px)] @min-[700px]:[--h:clamp(240px,calc(100dvh_-_300px_-_24vh),400px)] [&::-webkit-scrollbar]:hidden ${
           scrollable ? (dragging ? 'cursor-grabbing select-none' : 'cursor-grab') : ''
         }`}
       >

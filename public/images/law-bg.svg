@@ -68,7 +68,7 @@
       <circle class="fade d5" cx="800" cy="360" r="188" stroke-width="3" stroke-dasharray="1 9"/>
       <!-- the motto fills the ring exactly once, so its ends meet without overlapping -->
       <text class="fade d5" fill="url(#gold)" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="25" letter-spacing="9">
-        <textPath href="#ring" startOffset="0" textLength="1410" lengthAdjust="spacing">FIAT JUSTITIA RUAT CAELUM ✦ LEX ✦ VERITAS ✦ AEQUITAS ✦</textPath>
+        <textPath href="#ring" startOffset="0" textLength="1410" lengthAdjust="spacing">FINANCIAL SECTOR &amp; REGULATORY ATTORNEYS ✦</textPath>
       </text>
     </g>
   </g>
