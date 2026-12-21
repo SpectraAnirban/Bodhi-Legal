@@ -8,14 +8,23 @@
  *   and can't be expressed as utility classes
  */
 
-/* Anssel (licensed display font) for the home page section words. Files live in public/fonts/. */
+/* ppeiko (licensed display font) for the home page section words. Files live in public/fonts/. */
 @font-face {
-  font-family: 'Anssel';
+  font-family: 'pp-eiko';
   src:
-    url('/fonts/Anssel.woff2') format('woff2'),
-    url('/fonts/Anssel.woff') format('woff');
+    url('/fonts/ppeiko-thin.woff2') format('woff2'),
+    url('/fonts/ppeiko-thin.woff') format('woff');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'pp-eiko';
+  src:
+    url('/fonts/ppeiko-medium.woff2') format('woff2'),
+    url('/fonts/ppeiko-medium.woff') format('woff');
+  font-weight: 500;
+  font-style: medium;
   font-display: swap;
 }
 
@@ -32,9 +41,10 @@
 
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* home page section words */
-  --font-display: 'Anssel', 'Inter Variable', 'Helvetica Neue', system-ui, sans-serif;
-  --font-script: 'Mrs Saint Delafield', 'Brush Script MT', cursive;
+   /*home page section words */
+  --font-display: 'pp-eiko', sans-serif;
+  /*--font-script: 'pp-eiko', sans-serif;*/
+  --font-script: 'Mrs Saint Delafield', 'Brush Script MT', cursive; 
 }
 
 @layer base {

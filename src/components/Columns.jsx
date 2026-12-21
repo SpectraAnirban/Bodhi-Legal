@@ -97,8 +97,8 @@ export function Columns({ layer, active, hovered, mobile, canHover, onHover, onO
                     {showWord && (
                       <motion.p
                         key="word"
-                        // Anssel (one weight, 400) in brushed gold; see @font-face in styles.css.
-                        className="gold-text relative whitespace-nowrap px-[0.45em] py-[0.2em] font-display text-[clamp(44px,5.6vw,92px)] leading-none font-normal tracking-[0] max-md:text-[40px]"
+                        // pp-eiko in brushed gold; see @font-face in styles.css.
+                        className="gold-text relative whitespace-nowrap px-[0.45em] py-[0.2em] font-display text-[clamp(36px,4.4vw,72px)] leading-none font-normal tracking-[0] max-md:text-[34px]"
                         aria-hidden
                         initial={{ opacity: 0, y: 36, scale: 0.92, filter: 'blur(10px)' }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
